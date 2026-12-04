@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalSharedTransitionApi::class)
+@file:OptIn(ExperimentalSharedTransitionApi::class, ExperimentalLayoutApi::class)
 
 package com.padmakar.merakarcha.ui.screens
 
@@ -12,13 +12,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -62,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.padmakar.merakarcha.R
 import com.padmakar.merakarcha.domain.model.DateRangePreset
@@ -122,6 +128,8 @@ fun SearchScreen(
     ) {
         val isExpanded = maxWidth >= 840.dp
         val hasNavRail = maxWidth >= 600.dp
+        val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val listBottomPadding = if (hasNavRail) 32.dp else navBottomInset + 108.dp
 
         if (isExpanded) {
             Row(
@@ -174,10 +182,10 @@ fun SearchScreen(
                     .widthIn(max = 640.dp)
                     .fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = 18.dp,
-                    end = 18.dp,
+                    start = 16.dp,
+                    end = 16.dp,
                     top = 12.dp,
-                    bottom = if (hasNavRail) 32.dp else 116.dp
+                    bottom = listBottomPadding
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -393,14 +401,14 @@ private fun SearchControlsPanel(
             }
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(colors.surfaceElevated.copy(alpha = 0.7f))
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = stringResource(
@@ -421,7 +429,9 @@ private fun SearchControlsPanel(
                         uiState.totalFilteredCount
                     ),
                     style = MaterialTheme.typography.labelSmall,
-                    color = colors.textMuted
+                    color = colors.textMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -452,17 +462,24 @@ private fun LazyListScope.searchResultsListContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 6.dp, start = 4.dp, end = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = group.label.uppercase(),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.textSecondary
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = IndianCurrencyFormatter.formatPaise(group.totalPaise),
                         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                        color = colors.textSecondary
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

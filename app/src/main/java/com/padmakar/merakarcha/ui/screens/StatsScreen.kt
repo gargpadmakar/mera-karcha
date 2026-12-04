@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.padmakar.merakarcha.ui.screens
 
 import androidx.compose.animation.core.Animatable
@@ -10,12 +12,18 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -104,12 +112,16 @@ fun StatsScreen(
     ) {
         val isExpanded = maxWidth >= 840.dp
         val hasNavRail = maxWidth >= 600.dp
+        val isCompactWidth = maxWidth < 360.dp
+        val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val listBottomPadding = if (hasNavRail) 32.dp else navBottomInset + 108.dp
 
         if (isExpanded && summary.totalPaise > 0L) {
             Row(
                 modifier = Modifier
                     .widthIn(max = 1120.dp)
                     .fillMaxSize()
+                    .navigationBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
@@ -299,10 +311,10 @@ fun StatsScreen(
                     .widthIn(max = 640.dp)
                     .fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = 18.dp,
-                    end = 18.dp,
+                    start = 16.dp,
+                    end = 16.dp,
                     top = 12.dp,
-                    bottom = if (hasNavRail) 32.dp else 116.dp
+                    bottom = listBottomPadding
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -333,6 +345,13 @@ fun StatsScreen(
                 }
 
                 item(key = "stats_kpis") {
+                    val totalFormatted = IndianCurrencyFormatter.formatPaise(animatedTotal.roundToLong())
+                    val avgFormatted = IndianCurrencyFormatter.formatPaise(animatedAvg.roundToLong())
+                    val kpiValueStyle = if (isCompactWidth || totalFormatted.length > 10 || avgFormatted.length > 10) {
+                        MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                    } else {
+                        MaterialTheme.typography.headlineLarge
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -342,20 +361,23 @@ fun StatsScreen(
                                 Text(
                                     text = stringResource(R.string.stats_total_label).uppercase(),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = colors.textMuted
+                                    color = colors.textMuted,
+                                    maxLines = 1
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = IndianCurrencyFormatter.formatPaise(animatedTotal.roundToLong()),
-                                    style = MaterialTheme.typography.headlineLarge,
+                                    text = totalFormatted,
+                                    style = kpiValueStyle.copy(fontFeatureSettings = "tnum"),
                                     color = colors.textPrimary,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = "${summary.transactionCount} spends",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = colors.textSecondary
+                                    color = colors.textSecondary,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -365,20 +387,23 @@ fun StatsScreen(
                                 Text(
                                     text = stringResource(R.string.stats_daily_avg).uppercase(),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = colors.textMuted
+                                    color = colors.textMuted,
+                                    maxLines = 1
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = IndianCurrencyFormatter.formatPaise(animatedAvg.roundToLong()),
-                                    style = MaterialTheme.typography.headlineLarge,
+                                    text = avgFormatted,
+                                    style = kpiValueStyle.copy(fontFeatureSettings = "tnum"),
                                     color = colors.textPrimary,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = "per day",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = colors.textSecondary
+                                    color = colors.textSecondary,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -397,10 +422,10 @@ fun StatsScreen(
                         PremiumCard(modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(18.dp)) {
                                 val inspectedBar = summary.bars.getOrNull(selectedBarIndex)
-                                Row(
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.stats_spending_trend),
@@ -418,7 +443,9 @@ fun StatsScreen(
                                             Text(
                                                 text = "${inspectedBar.fullDateLabel} • ${IndianCurrencyFormatter.formatPaise(inspectedBar.totalPaise)}",
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = colors.textPrimary
+                                                color = colors.textPrimary,
+                                                maxLines = 1,
+                                                softWrap = false
                                             )
                                         }
                                     }
@@ -444,10 +471,10 @@ fun StatsScreen(
                                     .padding(18.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Row(
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
                                         text = stringResource(R.string.stats_category_split),
@@ -834,21 +861,28 @@ private fun CategoryBreakdownRow(
                     Text(
                         text = slice.category.name,
                         style = MaterialTheme.typography.titleMedium,
-                        color = colors.textPrimary
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = "${slice.transactionCount} transactions • ${(slice.percentage * 100f).roundToInt()}%",
                         style = MaterialTheme.typography.labelMedium,
-                        color = colors.textSecondary
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = IndianCurrencyFormatter.formatPaise(slice.totalPaise),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum"
                     ),
-                    color = colors.textPrimary
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
             Spacer(modifier = Modifier.height(10.dp))

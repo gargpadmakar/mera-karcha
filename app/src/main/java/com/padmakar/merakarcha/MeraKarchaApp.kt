@@ -5,6 +5,7 @@ import com.padmakar.merakarcha.data.backup.BackupManager
 import com.padmakar.merakarcha.data.local.MeraKarchaDatabase
 import com.padmakar.merakarcha.data.preferences.SettingsDataStore
 import com.padmakar.merakarcha.data.repository.ExpenseRepository
+import com.padmakar.merakarcha.notifications.NotificationHelper
 
 class MeraKarchaApp : Application() {
 
@@ -27,5 +28,10 @@ class MeraKarchaApp : Application() {
             settingsDataStore = settingsDataStore,
             backupManager = backupManager
         )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        NotificationHelper.createChannels(this)
     }
 }

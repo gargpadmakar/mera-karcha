@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.padmakar.merakarcha.ui.screens
 
 import androidx.activity.compose.BackHandler
@@ -16,6 +18,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -70,6 +74,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.padmakar.merakarcha.R
@@ -487,6 +492,12 @@ private fun ExpenseFormFields(
             .padding(vertical = 18.dp, horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        val formattedInput = IndianCurrencyFormatter.formatKeypadInput(rawAmount)
+        val amountDisplayStyle = when {
+            formattedInput.length > 10 -> MaterialTheme.typography.headlineLarge
+            formattedInput.length > 7 -> MaterialTheme.typography.displayMedium
+            else -> MaterialTheme.typography.displayLarge
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
@@ -498,10 +509,12 @@ private fun ExpenseFormFields(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = IndianCurrencyFormatter.formatKeypadInput(rawAmount),
-                style = MaterialTheme.typography.displayLarge,
+                text = formattedInput,
+                style = amountDisplayStyle,
                 color = if (rawAmount.isEmpty()) colors.textMuted else colors.textPrimary,
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("sheet_amount_display")
             )
         }
@@ -625,10 +638,10 @@ private fun ExpenseFormFields(
         }
     }
 
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         DateQuickChip(
             label = stringResource(R.string.chip_now),
@@ -649,7 +662,6 @@ private fun ExpenseFormFields(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .weight(1f)
                 .clip(RoundedCornerShape(14.dp))
                 .background(colors.surfaceCard)
                 .border(1.dp, colors.borderSubtle, RoundedCornerShape(14.dp))
@@ -667,7 +679,9 @@ private fun ExpenseFormFields(
                 text = DateGroupingUtils.formatFullDateTime(timestampMillis),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.textPrimary,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

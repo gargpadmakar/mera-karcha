@@ -14,12 +14,16 @@ import com.padmakar.merakarcha.domain.model.Expense
 import com.padmakar.merakarcha.domain.model.ExpenseFilter
 import com.padmakar.merakarcha.domain.model.ExpenseWithCategory
 import com.padmakar.merakarcha.domain.model.PaymentMode
+import com.padmakar.merakarcha.domain.model.ReminderFrequency
 import com.padmakar.merakarcha.domain.model.StatsPeriod
 import com.padmakar.merakarcha.domain.model.ThemeMode
 import com.padmakar.merakarcha.domain.util.DateGroupingUtils
 import com.padmakar.merakarcha.domain.util.DayGroup
 import com.padmakar.merakarcha.domain.util.StatsSummary
+import com.padmakar.merakarcha.notifications.NotificationHelper
+import com.padmakar.merakarcha.notifications.ReminderScheduler
 import java.time.YearMonth
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -52,6 +56,11 @@ sealed interface UiNotice {
     data class UndoDelete(val deletedExpense: Expense) : UiNotice
 }
 
+data class BackupStatus(
+    val isSuccess: Boolean,
+    val message: String
+)
+
 data class MainUiState(
     val isLoading: Boolean = true,
     val selectedTab: AppTab = AppTab.HOME,
@@ -77,6 +86,10 @@ data class MainUiState(
     val filteredTotalPaise: Long = 0L,
     val settings: AppSettings = AppSettings(),
     val isLocked: Boolean = false,
+    val isBackupBusy: Boolean = false,
+    val backupStatus: BackupStatus? = null,
+    val lastSavedBackupPath: String? = null,
+    val localBackups: List<com.padmakar.merakarcha.data.backup.LocalBackupFile> = emptyList(),
     val selectedDetailId: Long? = null,
     val sheetState: ExpenseSheetState = ExpenseSheetState.Hidden
 ) {
@@ -93,6 +106,10 @@ private data class NavInteractionState(
     val statsPeriod: StatsPeriod = StatsPeriod.MONTHLY,
     val filter: ExpenseFilter = ExpenseFilter(),
     val isUnlockedSession: Boolean = false,
+    val isBackupBusy: Boolean = false,
+    val backupStatus: BackupStatus? = null,
+    val lastSavedBackupPath: String? = null,
+    val localBackups: List<com.padmakar.merakarcha.data.backup.LocalBackupFile> = emptyList(),
     val selectedDetailId: Long? = null,
     val sheetState: ExpenseSheetState = ExpenseSheetState.Hidden
 )
@@ -113,10 +130,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.ensureInitialized()
             val initialSettings = repository.settings.first()
+            val app = getApplication<Application>()
+            if (initialSettings.notificationsEnabled) {
+                if (NotificationHelper.hasNotificationPermission(app)) {
+                    ReminderScheduler.scheduleReminders(app, initialSettings.reminderFrequency)
+                } else {
+                    ReminderScheduler.cancelReminders(app)
+                }
+            }
+            val existingBackups = repository.listLocalBackups()
             navState.update {
                 it.copy(
                     isReady = true,
-                    isUnlockedSession = !initialSettings.appLockEnabled
+                    isUnlockedSession = !initialSettings.appLockEnabled,
+                    localBackups = existingBackups
                 )
             }
         }
@@ -197,6 +224,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             filteredTotalPaise = filteredTotal,
             settings = settings,
             isLocked = settings.appLockEnabled && !nav.isUnlockedSession,
+            isBackupBusy = nav.isBackupBusy,
+            backupStatus = nav.backupStatus,
+            lastSavedBackupPath = nav.lastSavedBackupPath,
+            localBackups = nav.localBackups,
             selectedDetailId = nav.selectedDetailId,
             sheetState = nav.sheetState
         )
@@ -342,6 +373,40 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
             navState.update { it.copy(sheetState = ExpenseSheetState.Hidden) }
+            checkAndSendBudgetAlertIfNeeded()
+        }
+    }
+
+    private suspend fun checkAndSendBudgetAlertIfNeeded() {
+        val currentSettings = repository.settings.first()
+        if (!currentSettings.notificationsEnabled || !currentSettings.budgetAlertsEnabled) return
+        val budget = currentSettings.monthlyBudgetPaise
+        if (budget <= 0L) return
+
+        val app = getApplication<Application>()
+        if (!NotificationHelper.hasNotificationPermission(app)) return
+
+        val currentMonth = YearMonth.now()
+        val (monthStart, monthEnd) = DateGroupingUtils.monthBounds(currentMonth)
+        val monthTotal = repository.getTotalPaiseBetween(monthStart, monthEnd)
+        val ratio = monthTotal.toDouble() / budget.toDouble()
+        val threshold = when {
+            ratio >= 1.0 -> 100
+            ratio >= 0.80 -> 80
+            else -> 0
+        }
+        val monthKey = currentMonth.toString()
+        val alreadyAlerted = currentSettings.lastAlertedBudgetMonth == monthKey &&
+            currentSettings.lastAlertedBudgetThreshold >= threshold
+        if (threshold > 0 && !alreadyAlerted) {
+            NotificationHelper.showBudgetAlert(
+                context = app,
+                percentUsed = (ratio * 100.0).roundToInt(),
+                monthTotalPaise = monthTotal,
+                budgetPaise = budget,
+                isOver100 = threshold >= 100
+            )
+            repository.recordBudgetAlert(monthKey, threshold)
         }
     }
 
@@ -394,11 +459,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun enableAppLockWithPin(pin: String) {
+    fun enableAppLockWithPin(
+        pin: String,
+        recoveryQuestion: String? = null,
+        recoveryAnswer: String? = null
+    ) {
         viewModelScope.launch {
-            repository.enableAppLockWithPin(pin)
+            val wasEnabled = uiState.value.settings.appLockEnabled
+            repository.enableAppLockWithPin(pin, recoveryQuestion, recoveryAnswer)
             navState.update { it.copy(isUnlockedSession = true) }
-            _notices.emit(UiNotice.Message("App Lock enabled"))
+            _notices.emit(
+                UiNotice.Message(if (wasEnabled) "PIN updated" else "App Lock enabled")
+            )
         }
     }
 
@@ -408,6 +480,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             navState.update { it.copy(isUnlockedSession = true) }
             _notices.emit(UiNotice.Message("App Lock disabled"))
         }
+    }
+
+    fun resetForgotPinAndUnlock() {
+        viewModelScope.launch {
+            repository.resetForgotPinAndDisableLock()
+            navState.update { it.copy(isUnlockedSession = true) }
+            _notices.emit(UiNotice.Message("PIN reset — you can set a new PIN anytime in Settings"))
+        }
+    }
+
+    fun resetPinAfterRecovery(
+        newPin: String,
+        recoveryQuestion: String? = null,
+        recoveryAnswer: String? = null
+    ) {
+        viewModelScope.launch {
+            repository.enableAppLockWithPin(newPin, recoveryQuestion, recoveryAnswer)
+            navState.update { it.copy(isUnlockedSession = true) }
+            _notices.emit(UiNotice.Message("New PIN saved & unlocked"))
+        }
+    }
+
+    fun verifyRecoveryAnswer(answer: String): Boolean {
+        return repository.verifyRecoveryAnswer(answer, uiState.value.settings.pinRecoveryAnswerHash)
     }
 
     fun unlockWithBiometric() {
@@ -422,31 +518,150 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return valid
     }
 
-    fun exportJson(uri: Uri) {
+    fun setNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            val res = repository.exportJson(uri)
-            _notices.emit(UiNotice.Message(res.message))
+            val app = getApplication<Application>()
+            if (enabled) {
+                if (!NotificationHelper.hasNotificationPermission(app)) {
+                    repository.setNotificationsEnabled(false)
+                    ReminderScheduler.cancelReminders(app)
+                    _notices.emit(UiNotice.Message(app.getString(R.string.notif_permission_denied)))
+                    return@launch
+                }
+                val freq = uiState.value.settings.reminderFrequency
+                NotificationHelper.createChannels(app)
+                val scheduled = ReminderScheduler.scheduleReminders(app, freq)
+                repository.setNotificationsEnabled(scheduled)
+                if (scheduled) {
+                    _notices.emit(UiNotice.Message("Offline reminders enabled (${freq.label})"))
+                } else {
+                    _notices.emit(UiNotice.Message(app.getString(R.string.notif_permission_denied)))
+                }
+            } else {
+                repository.setNotificationsEnabled(false)
+                ReminderScheduler.cancelReminders(app)
+                _notices.emit(UiNotice.Message("Reminders turned off"))
+            }
         }
+    }
+
+    fun setReminderFrequency(frequency: ReminderFrequency) {
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            repository.setReminderFrequency(frequency)
+            if (uiState.value.settings.notificationsEnabled && NotificationHelper.hasNotificationPermission(app)) {
+                ReminderScheduler.scheduleReminders(app, frequency)
+            }
+            _notices.emit(UiNotice.Message("Reminder schedule: ${frequency.label}"))
+        }
+    }
+
+    fun setBudgetAlertsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.setBudgetAlertsEnabled(enabled)
+        }
+    }
+
+    fun sendTestNotification() {
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            if (!NotificationHelper.hasNotificationPermission(app)) {
+                _notices.emit(UiNotice.Message(app.getString(R.string.notif_permission_denied)))
+                return@launch
+            }
+            val (todayStart, todayEnd) = DateGroupingUtils.todayBounds()
+            val (monthStart, monthEnd) = DateGroupingUtils.monthBounds(YearMonth.now())
+            val todayTotal = repository.getTotalPaiseBetween(todayStart, todayEnd)
+            val monthTotal = repository.getTotalPaiseBetween(monthStart, monthEnd)
+            val sent = NotificationHelper.showPeriodicReminder(
+                context = app,
+                todayTotalPaise = todayTotal,
+                monthTotalPaise = monthTotal,
+                budgetPaise = uiState.value.settings.monthlyBudgetPaise
+            )
+            _notices.emit(
+                UiNotice.Message(
+                    if (sent) "Test notification sent" else app.getString(R.string.notif_permission_denied)
+                )
+            )
+        }
+    }
+
+    fun showNotice(message: String) {
+        viewModelScope.launch {
+            _notices.emit(UiNotice.Message(message))
+        }
+    }
+
+    fun exportJson(uri: Uri) {
+        runBackupOperation { repository.exportJson(uri) }
+    }
+
+    fun exportJsonToDevice() {
+        runBackupOperation { repository.exportJsonToDevice() }
     }
 
     fun importJson(uri: Uri) {
-        viewModelScope.launch {
-            val res = repository.importJson(uri)
-            _notices.emit(UiNotice.Message(res.message))
-        }
+        runBackupOperation { repository.importJson(uri) }
+    }
+
+    fun importJsonFile(absolutePath: String) {
+        runBackupOperation { repository.importJsonFile(absolutePath) }
     }
 
     fun exportCsv(uri: Uri) {
-        viewModelScope.launch {
-            val res = repository.exportCsv(uri)
-            _notices.emit(UiNotice.Message(res.message))
-        }
+        runBackupOperation { repository.exportCsv(uri) }
+    }
+
+    fun exportCsvToDevice() {
+        runBackupOperation { repository.exportCsvToDevice() }
     }
 
     fun importCsv(uri: Uri) {
+        runBackupOperation { repository.importCsv(uri) }
+    }
+
+    fun importCsvFile(absolutePath: String) {
+        runBackupOperation { repository.importCsvFile(absolutePath) }
+    }
+
+    fun deleteLocalBackup(absolutePath: String) {
         viewModelScope.launch {
-            val res = repository.importCsv(uri)
-            _notices.emit(UiNotice.Message(res.message))
+            repository.deleteLocalBackup(absolutePath)
+            val updated = repository.listLocalBackups()
+            navState.update { it.copy(localBackups = updated) }
+            _notices.emit(UiNotice.Message("Backup file deleted"))
+        }
+    }
+
+    fun getBackupShareUri(absolutePath: String): Uri? = repository.getBackupShareUri(absolutePath)
+
+    private fun runBackupOperation(block: suspend () -> com.padmakar.merakarcha.data.backup.BackupResult) {
+        if (navState.value.isBackupBusy) return
+        viewModelScope.launch {
+            navState.update { it.copy(isBackupBusy = true) }
+            try {
+                val res = block()
+                val updatedBackups = repository.listLocalBackups()
+                navState.update {
+                    it.copy(
+                        isBackupBusy = false,
+                        backupStatus = BackupStatus(res.success, res.message),
+                        lastSavedBackupPath = res.savedFilePath ?: it.lastSavedBackupPath,
+                        localBackups = updatedBackups
+                    )
+                }
+                _notices.emit(UiNotice.Message(res.message))
+            } catch (e: Exception) {
+                val errMsg = e.localizedMessage ?: "Backup operation failed."
+                navState.update {
+                    it.copy(
+                        isBackupBusy = false,
+                        backupStatus = BackupStatus(false, errMsg)
+                    )
+                }
+                _notices.emit(UiNotice.Message(errMsg))
+            }
         }
     }
 

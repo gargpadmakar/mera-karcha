@@ -250,18 +250,31 @@ private fun MeraKarchaRoot(
                                                 uiState = uiState,
                                                 onSetBudgetPaise = viewModel::setMonthlyBudgetPaise,
                                                 onSetThemeMode = viewModel::setThemeMode,
-                                                onEnableAppLock = viewModel::enableAppLockWithPin,
+                                                onEnableAppLock = { pin, question, answer ->
+                                                    viewModel.enableAppLockWithPin(pin, question, answer)
+                                                },
                                                 onDisableAppLock = viewModel::disableAppLock,
+                                                onSetNotificationsEnabled = viewModel::setNotificationsEnabled,
+                                                onSetReminderFrequency = viewModel::setReminderFrequency,
+                                                onSetBudgetAlertsEnabled = viewModel::setBudgetAlertsEnabled,
+                                                onSendTestNotification = viewModel::sendTestNotification,
                                                 onAddCustomCategory = { n, i, s, e ->
                                                     viewModel.addCustomCategory(n, i, s, e)
                                                 },
                                                 onDeleteCustomCategory = viewModel::deleteCustomCategory,
                                                 onExportJson = viewModel::exportJson,
+                                                onExportJsonToDevice = viewModel::exportJsonToDevice,
                                                 onImportJson = viewModel::importJson,
+                                                onImportJsonFile = viewModel::importJsonFile,
                                                 onExportCsv = viewModel::exportCsv,
+                                                onExportCsvToDevice = viewModel::exportCsvToDevice,
                                                 onImportCsv = viewModel::importCsv,
+                                                onImportCsvFile = viewModel::importCsvFile,
+                                                onDeleteLocalBackup = viewModel::deleteLocalBackup,
+                                                onGetBackupShareUri = viewModel::getBackupShareUri,
                                                 onSeedSampleData = viewModel::seedSampleData,
-                                                onClearAllExpenses = viewModel::clearAllExpenses
+                                                onClearAllExpenses = viewModel::clearAllExpenses,
+                                                onShowNotice = viewModel::showNotice
                                             )
                                         }
                                     }
@@ -314,8 +327,18 @@ private fun MeraKarchaRoot(
             exit = fadeOut()
         ) {
             AppLockOverlay(
+                recoveryQuestion = uiState.settings.pinRecoveryQuestion,
                 onVerifyPin = viewModel::verifyAndUnlockPin,
-                onBiometricSuccess = viewModel::unlockWithBiometric
+                onVerifyRecoveryAnswer = viewModel::verifyRecoveryAnswer,
+                onBiometricSuccess = viewModel::unlockWithBiometric,
+                onResetPinWithNewPin = { newPin ->
+                    viewModel.resetPinAfterRecovery(
+                        newPin = newPin,
+                        recoveryQuestion = uiState.settings.pinRecoveryQuestion,
+                        recoveryAnswer = null
+                    )
+                },
+                onResetForgotPinAndUnlock = viewModel::resetForgotPinAndUnlock
             )
         }
 

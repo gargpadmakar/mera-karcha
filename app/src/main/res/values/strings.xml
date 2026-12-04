@@ -127,7 +127,7 @@
     <string name="setting_import_csv">Import CSV</string>
     <string name="setting_import_csv_sub">Import rows from a CSV file</string>
     <string name="setting_load_sample">Load Sample Data</string>
-    <string name="setting_load_sample_sub">Add realistic sample transactions</string>
+    <string name="setting_load_sample_sub">Add optional demo transactions</string>
     <string name="setting_clear_all">Clear All Expenses</string>
     <string name="setting_clear_all_sub">Permanently erase all local transactions</string>
     <string name="dialog_budget_title">Set Monthly Budget</string>
@@ -144,16 +144,71 @@
     <string name="label_pick_gradient">Choose Accent</string>
     <string name="action_create">Create</string>
 
-    <!-- App Lock -->
+    <!-- App Lock & Forgot PIN -->
     <string name="lock_title">Mera Karcha Locked</string>
     <string name="lock_subtitle">Enter your 4-digit PIN or verify biometrics</string>
     <string name="lock_setup_title">Set 4-Digit PIN</string>
+    <string name="lock_change_title">Change / Reset PIN</string>
     <string name="lock_setup_subtitle">Used when biometrics are unavailable or bypassed</string>
+    <string name="lock_recovery_label">Recovery question (optional for Forgot PIN)</string>
+    <string name="lock_recovery_answer_hint">Your recovery answer (case-insensitive)</string>
     <string name="lock_wrong_pin">Incorrect PIN. Try again.</string>
     <string name="lock_use_biometric">Use Biometric</string>
+    <string name="lock_forgot_pin">Forgot PIN?</string>
+    <string name="lock_reset_title">Forgot or Reset PIN</string>
+    <string name="lock_reset_subtitle">Verify biometrics, answer your recovery question, or reset App Lock to regain access.</string>
+    <string name="lock_reset_via_biometric">Verify Biometric &amp; Set New PIN</string>
+    <string name="lock_reset_via_answer">Verify Recovery Answer</string>
+    <string name="lock_reset_wrong_answer">Incorrect recovery answer. Try again.</string>
+    <string name="lock_reset_new_pin_title">Set New 4-Digit PIN</string>
+    <string name="lock_reset_clear_btn">Reset PIN &amp; Unlock App</string>
+    <string name="lock_reset_confirm_title">Reset App Lock?</string>
+    <string name="lock_reset_confirm_body">This turns off your forgotten PIN lock so you can access the app. Your expenses remain untouched on this device.</string>
+    <string name="setting_change_pin">Change / Reset PIN</string>
+    <string name="setting_change_pin_sub">Update your 4-digit PIN or recovery answer</string>
     <string name="biometric_prompt_title">Unlock Mera Karcha</string>
     <string name="biometric_prompt_subtitle">Verify your identity to access your private ledger</string>
     <string name="biometric_prompt_negative">Use PIN</string>
+
+    <!-- Notifications & Alerts -->
+    <string name="section_notifications">Reminders &amp; Alerts</string>
+    <string name="setting_notifications">Time-to-Time Reminders</string>
+    <string name="setting_notifications_on">Periodic offline spending alerts active</string>
+    <string name="setting_notifications_off">Get periodic reminders &amp; budget alerts</string>
+    <string name="setting_reminder_frequency">Reminder interval</string>
+    <string name="setting_budget_alerts" formatted="false">Budget Alerts (80% &amp; 100%)</string>
+    <string name="setting_budget_alerts_sub">Alert immediately when budget limits approach</string>
+    <string name="setting_test_notification">Send Test Alert Now</string>
+    <string name="setting_test_notification_sub">Preview how reminder alerts look</string>
+    <string name="notif_permission_denied">Notification permission denied. Enable it in Android Settings.</string>
+    <string name="notif_permission_banner_title">Notification permission required</string>
+    <string name="notif_permission_banner_body">Allow notifications to receive time-to-time reminders &amp; budget alerts.</string>
+    <string name="notif_permission_allow_btn">Allow</string>
+    <string name="notif_permission_active">Notifications allowed</string>
+    <string name="notif_permission_dialog_title">Enable Notifications</string>
+    <string name="notif_permission_dialog_body" formatted="false">Mera Karcha needs notification permission to deliver offline spending reminders and 80% / 100% budget alerts. Open Android Settings to allow notifications.</string>
+    <string name="notif_permission_open_settings">Open Settings</string>
+    <string name="notif_permission_settings_unavailable">Unable to open Android Notification Settings on this device.</string>
+    <string name="notif_channel_reminders">Spending Reminders</string>
+    <string name="notif_channel_reminders_desc">Periodic offline reminders to log daily expenses</string>
+    <string name="notif_channel_budget">Budget Alerts</string>
+    <string name="notif_channel_budget_desc">Alerts when monthly spending hits 80% or exceeds 100%</string>
+
+    <!-- Backup Dialogs -->
+    <string name="backup_export_json_title">Full Backup (JSON)</string>
+    <string name="backup_export_csv_title">Export Spreadsheet (CSV)</string>
+    <string name="backup_export_desc">Save an instant offline copy to your device Downloads &amp; app backup vault, or pick a custom folder.</string>
+    <string name="backup_save_device_now">Save Offline Backup Now</string>
+    <string name="backup_save_device_sub">Saves directly to Downloads/MeraKarcha &amp; local vault</string>
+    <string name="backup_save_custom_folder">Choose Folder (Files App)</string>
+    <string name="backup_save_custom_sub">Pick another folder or SD card using system picker</string>
+    <string name="backup_restore_json_title">Restore JSON Backup</string>
+    <string name="backup_restore_csv_title">Import CSV Spreadsheet</string>
+    <string name="backup_saved_list_title">Saved Device Backups</string>
+    <string name="backup_no_saved_files">No local backups saved yet. Tap Export first or browse device files.</string>
+    <string name="backup_browse_files">Browse Device Files</string>
+    <string name="backup_share_file">Share</string>
+    <string name="backup_picker_unavailable">System file picker is unavailable on this device. Use Save Offline Backup instead.</string>
 
     <!-- Offline Privacy Footer -->
     <string name="offline_badge">100% Offline • Zero Network Access</string>

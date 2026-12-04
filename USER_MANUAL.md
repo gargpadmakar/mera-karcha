@@ -6,8 +6,8 @@ Welcome to **Mera Karcha**, your private, 100% offline personal expense tracker 
 
 ## 1. Getting Started
 
-- **First Launch**: Mera Karcha opens with a set of 9 default categories (**Food**, **Travel**, **Groceries**, **Bills**, **Shopping**, **Rent**, **Health**, **Entertainment**, **Other**) and realistic sample transactions so you can explore the budget ring and charts immediately.
-- **Clearing Sample Data**: Go to **Settings -> Ledger Data -> Clear All Expenses** whenever you are ready to start with a clean slate.
+- **First Launch**: Mera Karcha opens cleanly with `₹0` spent and a set of 9 default categories (**Food**, **Travel**, **Groceries**, **Bills**, **Shopping**, **Rent**, **Health**, **Entertainment**, **Other**) — no sample transactions are added automatically.
+- **Adding Your First Spend**: Tap the central **+** button to record your first real transaction immediately, or optionally load demo entries anytime via **Settings -> Ledger Data -> Load Sample Data**.
 
 ---
 
@@ -72,16 +72,22 @@ Find any past transaction quickly:
 - **Monthly Budget**: Tap to enter a custom limit or pick presets (`₹15K`, `₹25K`, `₹40K`, `₹60K`). Enter `0` to disable budget tracking.
 - **Manage Categories**: Add custom categories or delete custom categories you no longer need (existing expenses under a deleted custom category safely move to **Other**).
 
-### Theme & Security
-- **Theme**: Switch between **Dark** (default), **Light**, or **System**.
-- **App Lock (Biometric / PIN)**: Toggle ON to set a 4-digit PIN. On every launch, Mera Karcha prompts for fingerprint/face unlock (when enrolled on your device) with your 4-digit PIN as fallback.
+### Theme, Security & Forgot PIN
+- **Theme**: Follows **System** theme by default, and lets you switch anytime between **Dark**, **Light**, or **System**.
+- **App Lock (Biometric / PIN)**: Toggle ON to set a 4-digit PIN and an optional security recovery question. When enabled, you can also tap **Change / Reset PIN** in Settings anytime.
+- **Forgot PIN?**: Tap **Forgot PIN?** on the lock screen to set a new PIN via Biometric verification or your recovery answer, or choose **Reset PIN & Unlock App** to safely clear the forgotten lock without losing any expense data.
+
+### Time-to-Time Reminders & Budget Alerts
+- **Reminders & Alerts**: Toggle ON **Time-to-Time Reminders** in Settings and pick your preferred schedule (**Every 6h**, **Twice daily**, or **Daily**).
+- **Budget Alerts**: Automatically sends a high-priority local notification when your monthly spend reaches **80%** or **100%+**.
+- **Send Test Alert Now**: Preview a live reminder notification directly from Settings.
 
 ### Offline Backup & Restore
-Mera Karcha uses Android's Storage Access Framework so backups never touch the internet:
-- **Export Backup (JSON)**: Saves all transactions, custom categories, and your monthly budget into a single `.json` file anywhere on your phone or SD card.
-- **Restore Backup (JSON)**: Imports transactions and categories from a `.json` backup file.
+Mera Karcha stores backups 100% locally with zero network access:
+- **Export Backup (JSON)**: Opens the backup sheet — tap **Save Offline Backup Now** to save immediately to `Downloads/MeraKarcha/` and the app's built-in backup vault, or tap **Choose Folder (Files App)** to pick any custom folder/SD card.
+- **Restore Backup (JSON)**: Pick any saved backup from your device vault (with 1-tap Restore, Share, or Delete) or tap **Browse Device Files** to open an external `.json` file.
 - **Export Spreadsheet (CSV)**: Saves transactions in `.csv` format for Excel or Google Sheets.
-- **Import CSV**: Imports rows formatted as `id,date_time,amount_inr,category,payment_mode,note`.
+- **Import CSV**: Imports rows formatted as `id,date_time,amount_inr,category,payment_mode,note` from local backups or external files.
 
 ---
 

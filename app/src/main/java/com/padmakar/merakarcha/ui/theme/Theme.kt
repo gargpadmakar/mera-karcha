@@ -60,7 +60,7 @@ object MeraTheme {
 
 @Composable
 fun MeraKarchaTheme(
-    themeMode: ThemeMode = ThemeMode.DARK,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
     val useDarkTheme = when (themeMode) {

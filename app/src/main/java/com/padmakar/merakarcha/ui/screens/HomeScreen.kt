@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalSharedTransitionApi::class)
+@file:OptIn(ExperimentalSharedTransitionApi::class, ExperimentalLayoutApi::class)
 
 package com.padmakar.merakarcha.ui.screens
 
@@ -17,13 +17,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -58,11 +63,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.padmakar.merakarcha.R
 import com.padmakar.merakarcha.domain.model.Expense
 import com.padmakar.merakarcha.domain.util.DateGroupingUtils
@@ -146,6 +154,8 @@ fun HomeScreen(
     ) {
         val isExpanded = maxWidth >= 840.dp
         val hasNavRail = maxWidth >= 600.dp
+        val navBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val listBottomPadding = if (hasNavRail) 32.dp else navBottomInset + 108.dp
 
         Canvas(
             modifier = Modifier
@@ -251,10 +261,10 @@ fun HomeScreen(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
-                        start = 18.dp,
-                        end = 18.dp,
+                        start = 16.dp,
+                        end = 16.dp,
                         top = 6.dp,
-                        bottom = if (hasNavRail) 32.dp else 116.dp
+                        bottom = listBottomPadding
                     ),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -319,9 +329,13 @@ private fun LazyListScope.homeActivityListContent(
             Text(
                 text = stringResource(R.string.transactions_header),
                 style = MaterialTheme.typography.headlineMedium,
-                color = colors.textPrimary
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
             if (!uiState.isLoading && uiState.totalMonthCount > 0) {
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(
                         R.string.pagination_showing,
@@ -329,7 +343,9 @@ private fun LazyListScope.homeActivityListContent(
                         uiState.totalMonthCount
                     ),
                     style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted
+                    color = colors.textMuted,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -363,14 +379,20 @@ private fun LazyListScope.homeActivityListContent(
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.SemiBold
                         ),
-                        color = colors.textSecondary
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = IndianCurrencyFormatter.formatPaise(group.totalPaise),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontFeatureSettings = "tnum"
                         ),
-                        color = colors.textSecondary
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -467,14 +489,17 @@ private fun PinnedCompactTopBar(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
                 Box(
                     modifier = Modifier
                         .size(28.dp)
@@ -492,7 +517,9 @@ private fun PinnedCompactTopBar(
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
-                    color = colors.textPrimary
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -501,6 +528,7 @@ private fun PinnedCompactTopBar(
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
+                Spacer(modifier = Modifier.width(8.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -513,7 +541,9 @@ private fun PinnedCompactTopBar(
                     Text(
                         text = monthLabel.substringBefore(" "),
                         style = MaterialTheme.typography.labelMedium,
-                        color = colors.textSecondary
+                        color = colors.textSecondary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = IndianCurrencyFormatter.formatPaise(monthTotalPaise),
@@ -521,7 +551,9 @@ private fun PinnedCompactTopBar(
                             fontWeight = FontWeight.Bold,
                             fontFeatureSettings = "tnum"
                         ),
-                        color = colors.textPrimary
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -565,157 +597,191 @@ private fun HeroSpendCard(
     val colors = MeraTheme.colors
     val hasBudget = budgetPaise > 0L
 
-    PremiumCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                alpha = 1f - (collapseProgress * 0.45f)
-                translationY = -collapseProgress * 22f
-                val s = 1f - (collapseProgress * 0.04f)
-                scaleX = s
-                scaleY = s
-            }
-    ) {
-        Column(
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val isCompactWidth = maxWidth < 360.dp
+        val cardPadding = if (isCompactWidth) 16.dp else 20.dp
+        val ringSize = if (isCompactWidth) 74.dp else 86.dp
+        val monthFormatted = IndianCurrencyFormatter.formatPaise(monthTotalPaise)
+        val totalTextStyle = when {
+            isCompactWidth && monthFormatted.length > 9 -> MaterialTheme.typography.headlineLarge
+            monthFormatted.length > 11 -> MaterialTheme.typography.headlineLarge
+            monthFormatted.length > 8 -> MaterialTheme.typography.displayMedium
+            else -> MaterialTheme.typography.displayLarge
+        }
+
+        PremiumCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(colors.surfaceElevated)
-                        .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
-                ) {
-                    IconButton(
-                        onClick = onPreviousMonth,
-                        modifier = Modifier
-                            .size(36.dp)
-                            .testTag("btn_prev_month")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ChevronLeft,
-                            contentDescription = stringResource(R.string.cd_previous_month),
-                            tint = colors.textPrimary
-                        )
-                    }
-                    Text(
-                        text = monthLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.textPrimary,
-                        modifier = Modifier.padding(horizontal = 6.dp)
-                    )
-                    IconButton(
-                        onClick = onNextMonth,
-                        modifier = Modifier
-                            .size(36.dp)
-                            .testTag("btn_next_month")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ChevronRight,
-                            contentDescription = stringResource(R.string.cd_next_month),
-                            tint = colors.textPrimary
-                        )
-                    }
+                .graphicsLayer {
+                    alpha = 1f - (collapseProgress * 0.35f)
+                    transformOrigin = TransformOrigin(0.5f, 0.5f)
+                    val s = 1f - (collapseProgress * 0.03f)
+                    scaleX = s
+                    scaleY = s
                 }
-
-                if (isCurrentMonth) {
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(cardPadding)
+            ) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(18.dp))
                             .background(colors.surfaceElevated)
-                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                            .border(1.dp, colors.borderSubtle, RoundedCornerShape(18.dp))
+                            .padding(horizontal = 4.dp, vertical = 2.dp)
                     ) {
+                        IconButton(
+                            onClick = onPreviousMonth,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .testTag("btn_prev_month")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronLeft,
+                                contentDescription = stringResource(R.string.cd_previous_month),
+                                tint = colors.textPrimary
+                            )
+                        }
                         Text(
-                            text = "${stringResource(R.string.today_spend_label)} ",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textSecondary
+                            text = monthLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 6.dp)
                         )
-                        Text(
-                            text = IndianCurrencyFormatter.formatPaise(todayTotalPaise),
-                            style = MaterialTheme.typography.labelLarge.copy(
-                                fontFeatureSettings = "tnum"
-                            ),
-                            color = colors.textPrimary
-                        )
+                        IconButton(
+                            onClick = onNextMonth,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .testTag("btn_next_month")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ChevronRight,
+                                contentDescription = stringResource(R.string.cd_next_month),
+                                tint = colors.textPrimary
+                            )
+                        }
                     }
-                }
-            }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.this_month_spend).uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.textMuted
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = IndianCurrencyFormatter.formatPaise(monthTotalPaise),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = colors.textPrimary,
-                        maxLines = 1,
-                        modifier = Modifier.testTag("home_month_total")
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    val budgetSubtitle = when {
-                        !hasBudget -> stringResource(R.string.budget_not_set)
-                        monthTotalPaise > budgetPaise -> stringResource(
-                            R.string.budget_exceeded,
-                            IndianCurrencyFormatter.formatPaise(monthTotalPaise - budgetPaise)
-                        )
-                        else -> stringResource(
-                            R.string.budget_remaining,
-                            IndianCurrencyFormatter.formatPaise(budgetPaise - monthTotalPaise)
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = budgetSubtitle,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = when {
-                                isOver100 -> colors.danger
-                                isWarning80 -> colors.warning
-                                else -> colors.textSecondary
-                            }
-                        )
-                        if (hasBudget) {
+                    if (isCurrentMonth) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(colors.surfaceElevated)
+                                .border(1.dp, colors.borderSubtle, RoundedCornerShape(16.dp))
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .testTag("home_today_badge")
+                        ) {
                             Text(
-                                text = " • of ${IndianCurrencyFormatter.formatCompact(budgetPaise)}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.textMuted
+                                text = "${stringResource(R.string.today_spend_label)} ",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.textSecondary,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Text(
+                                text = IndianCurrencyFormatter.formatPaise(todayTotalPaise),
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                color = colors.textPrimary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                BudgetProgressRing(
-                    progress = budgetProgress,
-                    hasBudget = hasBudget,
-                    isWarning80 = isWarning80,
-                    isOver100 = isOver100,
-                    size = 86.dp,
-                    strokeWidth = 8.dp
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.this_month_spend).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted,
+                            maxLines = 1
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = monthFormatted,
+                            style = totalTextStyle.copy(
+                                fontFeatureSettings = "tnum",
+                                lineHeight = (totalTextStyle.fontSize.value + 4f).sp
+                            ),
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.testTag("home_month_total")
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val budgetSubtitle = when {
+                            !hasBudget -> stringResource(R.string.budget_not_set)
+                            monthTotalPaise > budgetPaise -> stringResource(
+                                R.string.budget_exceeded,
+                                IndianCurrencyFormatter.formatPaise(monthTotalPaise - budgetPaise)
+                            )
+                            else -> stringResource(
+                                R.string.budget_remaining,
+                                IndianCurrencyFormatter.formatPaise(budgetPaise - monthTotalPaise)
+                            )
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = budgetSubtitle,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.Medium
+                                ),
+                                color = when {
+                                    isOver100 -> colors.danger
+                                    isWarning80 -> colors.warning
+                                    else -> colors.textSecondary
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (hasBudget) {
+                                Text(
+                                    text = "• of ${IndianCurrencyFormatter.formatCompact(budgetPaise)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.textMuted,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    BudgetProgressRing(
+                        progress = budgetProgress,
+                        hasBudget = hasBudget,
+                        isWarning80 = isWarning80,
+                        isOver100 = isOver100,
+                        size = ringSize,
+                        strokeWidth = if (isCompactWidth) 7.dp else 8.dp
+                    )
+                }
             }
         }
     }

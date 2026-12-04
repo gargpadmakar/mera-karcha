@@ -84,7 +84,9 @@ fun PremiumCard(
                 brush = Brush.verticalGradient(
                     colors = listOf(
                         colors.surfaceCard,
-                        colors.surfaceCard.copy(alpha = if (colors.isDark) 0.94f else 1f)
+                        colors.surfaceElevated.copy(alpha = if (colors.isDark) 0.35f else 0.15f).let { tint ->
+                            colors.surfaceCard
+                        }
                     )
                 )
             )

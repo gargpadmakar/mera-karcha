@@ -190,7 +190,7 @@ private fun NavPillItem(
     )
     val indicatorWidth by animateDpAsState(
         targetValue = if (selected) 20.dp else 0.dp,
-        animationSpec = MotionTokens.DpBouncySpring,
+        animationSpec = MotionTokens.DpIndicatorSpring,
         label = "nav_indicator_width"
     )
 
@@ -219,7 +219,7 @@ private fun NavPillItem(
         Box(
             modifier = Modifier
                 .padding(top = 3.dp)
-                .width(indicatorWidth)
+                .width(indicatorWidth.coerceAtLeast(0.dp))
                 .height(3.dp)
                 .clip(CircleShape)
                 .background(colors.accentGradient)

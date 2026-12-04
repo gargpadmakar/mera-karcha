@@ -27,6 +27,11 @@ object MotionTokens {
         stiffness = Spring.StiffnessMedium
     )
 
+    val DpIndicatorSpring = spring<Dp>(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMedium
+    )
+
     val SnappySpring = spring<Float>(
         dampingRatio = 0.85f,
         stiffness = Spring.StiffnessHigh

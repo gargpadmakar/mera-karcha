@@ -23,8 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -47,6 +49,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.padmakar.merakarcha.R
 import com.padmakar.merakarcha.domain.model.ExpenseWithCategory
@@ -133,84 +137,96 @@ fun ExpenseDetailScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Spacer(modifier = Modifier.height(6.dp))
 
-            with(sharedTransitionScope) {
-                PremiumCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .sharedBounds(
-                            sharedContentState = rememberSharedContentState(key = "${sharedKeyPrefix}_card_${expense.id}"),
-                            animatedVisibilityScope = animatedVisibilityScope
-                        )
-                ) {
-                    Column(
+                with(sharedTransitionScope) {
+                    PremiumCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .sharedBounds(
+                                sharedContentState = rememberSharedContentState(key = "${sharedKeyPrefix}_card_${expense.id}"),
+                                animatedVisibilityScope = animatedVisibilityScope
+                            )
                     ) {
-                        CategoryAvatar(
-                            category = category,
-                            size = 72.dp,
-                            iconSize = 32.dp,
-                            modifier = Modifier.sharedElement(
-                                state = rememberSharedContentState(key = "${sharedKeyPrefix}_avatar_${expense.id}"),
-                                animatedVisibilityScope = animatedVisibilityScope
-                            )
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        Text(
-                            text = category.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.textSecondary
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Text(
-                            text = IndianCurrencyFormatter.formatPaise(expense.amountPaise),
-                            style = MaterialTheme.typography.displayLarge.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = colors.textPrimary,
-                            modifier = Modifier.sharedElement(
-                                state = rememberSharedContentState(key = "${sharedKeyPrefix}_amount_${expense.id}"),
-                                animatedVisibilityScope = animatedVisibilityScope
-                            )
-                        )
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        DetailRow(
-                            label = stringResource(R.string.detail_payment_mode),
-                            value = expense.paymentMode.storageKey,
-                            leading = {
-                                Icon(
-                                    imageVector = CategoryVisuals.iconForPaymentMode(expense.paymentMode),
-                                    contentDescription = null,
-                                    tint = colors.accentEnd,
-                                    modifier = Modifier.size(18.dp)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            CategoryAvatar(
+                                category = category,
+                                size = 72.dp,
+                                iconSize = 32.dp,
+                                modifier = Modifier.sharedElement(
+                                    state = rememberSharedContentState(key = "${sharedKeyPrefix}_avatar_${expense.id}"),
+                                    animatedVisibilityScope = animatedVisibilityScope
                                 )
-                            }
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        DetailRow(
-                            label = stringResource(R.string.detail_date_time),
-                            value = DateGroupingUtils.formatFullDateTime(expense.timestampMillis)
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        DetailRow(
-                            label = stringResource(R.string.detail_note),
-                            value = expense.note.ifBlank { stringResource(R.string.detail_no_note) }
-                        )
+                            )
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            Text(
+                                text = category.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colors.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = IndianCurrencyFormatter.formatPaise(expense.amountPaise),
+                                style = MaterialTheme.typography.displayLarge.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = colors.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.sharedElement(
+                                    state = rememberSharedContentState(key = "${sharedKeyPrefix}_amount_${expense.id}"),
+                                    animatedVisibilityScope = animatedVisibilityScope
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            DetailRow(
+                                label = stringResource(R.string.detail_payment_mode),
+                                value = expense.paymentMode.storageKey,
+                                leading = {
+                                    Icon(
+                                        imageVector = CategoryVisuals.iconForPaymentMode(expense.paymentMode),
+                                        contentDescription = null,
+                                        tint = colors.accentEnd,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            DetailRow(
+                                label = stringResource(R.string.detail_date_time),
+                                value = DateGroupingUtils.formatFullDateTime(expense.timestampMillis)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            DetailRow(
+                                label = stringResource(R.string.detail_note),
+                                value = expense.note.ifBlank { stringResource(R.string.detail_no_note) }
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier
@@ -318,7 +334,11 @@ private fun DetailRow(
             color = colors.textSecondary
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.weight(1f)
+        ) {
             if (leading != null) {
                 leading()
                 Spacer(modifier = Modifier.width(6.dp))
@@ -326,7 +346,8 @@ private fun DetailRow(
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary
+                color = colors.textPrimary,
+                textAlign = TextAlign.End
             )
         }
     }

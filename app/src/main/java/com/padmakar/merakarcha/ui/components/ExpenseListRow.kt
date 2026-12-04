@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalSharedTransitionApi::class)
+@file:OptIn(ExperimentalSharedTransitionApi::class, ExperimentalLayoutApi::class)
 
 package com.padmakar.merakarcha.ui.components
 
@@ -13,11 +13,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -96,9 +97,11 @@ fun ExpenseListRow(
         }
     )
 
-    val isSwiping = dismissState.targetValue == SwipeToDismissBoxValue.EndToStart
+    val isSwiping = dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart ||
+        dismissState.targetValue == SwipeToDismissBoxValue.EndToStart
+    val isThresholdReached = dismissState.targetValue == SwipeToDismissBoxValue.EndToStart
     val trashScale by animateFloatAsState(
-        targetValue = if (isSwiping) 1.18f else 0.85f,
+        targetValue = if (isThresholdReached) 1.18f else 0.88f,
         animationSpec = MotionTokens.BouncySpring,
         label = "swipe_trash_scale"
     )
@@ -107,34 +110,46 @@ fun ExpenseListRow(
         state = dismissState,
         enableDismissFromStartToEnd = false,
         modifier = modifier
+            .fillMaxWidth()
             .graphicsLayer {
                 alpha = entranceAlpha.value
                 translationY = entranceOffsetY.value
             }
             .testTag("expense_row_${expense.id}"),
         backgroundContent = {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(colors.danger.copy(alpha = if (isSwiping) 0.92f else 0.22f))
-                    .padding(horizontal = 24.dp),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
-                    contentDescription = stringResource(R.string.cd_delete_expense),
-                    tint = Color.White,
+            if (isSwiping) {
+                Box(
                     modifier = Modifier
-                        .size(24.dp)
-                        .graphicsLayer {
-                            scaleX = trashScale
-                            scaleY = trashScale
-                        }
-                )
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(colors.danger.copy(alpha = if (isThresholdReached) 0.92f else 0.35f))
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.CenterEnd
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = stringResource(R.string.cd_delete_expense),
+                        tint = Color.White,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .graphicsLayer {
+                                scaleX = trashScale
+                                scaleY = trashScale
+                            }
+                    )
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize())
             }
         }
     ) {
+        val formattedAmount = IndianCurrencyFormatter.formatPaise(expense.amountPaise)
+        val amountTextStyle = if (formattedAmount.length > 10) {
+            MaterialTheme.typography.titleMedium
+        } else {
+            MaterialTheme.typography.titleLarge
+        }
+
         with(sharedTransitionScope) {
             PremiumCard(
                 onClick = onClick,
@@ -161,11 +176,11 @@ fun ExpenseListRow(
                         iconSize = 20.dp
                     )
 
-                    Spacer(modifier = Modifier.width(14.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Text(
                             text = expense.note.ifBlank { category.name },
@@ -174,38 +189,50 @@ fun ExpenseListRow(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
                                 text = category.name,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = colors.textSecondary
+                                color = colors.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.align(Alignment.CenterVertically)
                             )
                             Text(
                                 text = "•",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = colors.textMuted
+                                color = colors.textMuted,
+                                modifier = Modifier.align(Alignment.CenterVertically)
                             )
                             Text(
                                 text = DateGroupingUtils.formatTime(expense.timestampMillis),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = colors.textMuted
+                                color = colors.textMuted,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.align(Alignment.CenterVertically)
                             )
-                            PaymentModeBadge(mode = expense.paymentMode)
+                            PaymentModeBadge(
+                                mode = expense.paymentMode,
+                                modifier = Modifier.align(Alignment.CenterVertically)
+                            )
                         }
                     }
 
                     Spacer(modifier = Modifier.width(10.dp))
 
                     Text(
-                        text = IndianCurrencyFormatter.formatPaise(expense.amountPaise),
-                        style = MaterialTheme.typography.titleLarge.copy(
+                        text = formattedAmount,
+                        style = amountTextStyle.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontFeatureSettings = "tnum"
                         ),
                         color = colors.textPrimary,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier.sharedElement(
                             state = rememberSharedContentState(key = "${sharedKeyPrefix}_amount_${expense.id}"),
                             animatedVisibilityScope = animatedVisibilityScope

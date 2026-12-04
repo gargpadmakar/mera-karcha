@@ -52,15 +52,37 @@ enum class ThemeMode(val storageKey: String) {
 
     companion object {
         fun fromKey(key: String): ThemeMode =
-            entries.firstOrNull { it.storageKey.equals(key, ignoreCase = true) } ?: DARK
+            entries.firstOrNull { it.storageKey.equals(key, ignoreCase = true) } ?: SYSTEM
+    }
+}
+
+enum class ReminderFrequency(
+    val storageKey: String,
+    val label: String,
+    val intervalMillis: Long
+) {
+    EVERY_6_HOURS("6H", "Every 6h", 6L * 60L * 60L * 1000L),
+    TWICE_DAILY("12H", "Twice daily", 12L * 60L * 60L * 1000L),
+    DAILY("24H", "Daily", 24L * 60L * 60L * 1000L);
+
+    companion object {
+        fun fromKey(key: String): ReminderFrequency =
+            entries.firstOrNull { it.storageKey.equals(key, ignoreCase = true) } ?: TWICE_DAILY
     }
 }
 
 data class AppSettings(
     val monthlyBudgetPaise: Long = 25_000_00L,
-    val themeMode: ThemeMode = ThemeMode.DARK,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val appLockEnabled: Boolean = false,
     val pinHash: String? = null,
+    val pinRecoveryQuestion: String? = null,
+    val pinRecoveryAnswerHash: String? = null,
+    val notificationsEnabled: Boolean = false,
+    val reminderFrequency: ReminderFrequency = ReminderFrequency.TWICE_DAILY,
+    val budgetAlertsEnabled: Boolean = true,
+    val lastAlertedBudgetMonth: String? = null,
+    val lastAlertedBudgetThreshold: Int = 0,
     val hasSeededSampleData: Boolean = false
 )
 

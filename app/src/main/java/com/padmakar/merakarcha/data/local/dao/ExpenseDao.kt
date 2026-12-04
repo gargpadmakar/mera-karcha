@@ -33,6 +33,9 @@ interface ExpenseDao {
     @Query("SELECT COALESCE(SUM(amountPaise), 0) FROM expenses WHERE timestampMillis >= :startMillis AND timestampMillis < :endMillis")
     fun observeMonthTotalPaise(startMillis: Long, endMillis: Long): Flow<Long>
 
+    @Query("SELECT COALESCE(SUM(amountPaise), 0) FROM expenses WHERE timestampMillis >= :startMillis AND timestampMillis < :endMillis")
+    suspend fun getTotalPaiseBetween(startMillis: Long, endMillis: Long): Long
+
     @Transaction
     @Query("SELECT * FROM expenses ORDER BY timestampMillis DESC, id DESC")
     suspend fun getAllWithCategoryOnce(): List<ExpenseWithCategoryTuple>
