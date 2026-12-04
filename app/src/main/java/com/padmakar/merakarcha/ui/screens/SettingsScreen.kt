@@ -32,9 +32,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
@@ -394,121 +397,126 @@ fun SettingsScreen(
                 SectionLabel(stringResource(R.string.section_appearance))
                 Spacer(modifier = Modifier.height(8.dp))
                 PremiumCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Rounded.Palette,
-                                contentDescription = null,
-                                tint = colors.accentEnd,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = stringResource(R.string.setting_theme),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.textPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf(
-                                ThemeMode.DARK to stringResource(R.string.theme_dark),
-                                ThemeMode.LIGHT to stringResource(R.string.theme_light),
-                                ThemeMode.SYSTEM to stringResource(R.string.theme_system)
-                            ).forEach { (mode, label) ->
-                                val selected = uiState.settings.themeMode == mode
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(40.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(
-                                            if (selected) colors.accentGradient else Brush.linearGradient(
-                                                listOf(colors.surfaceElevated, colors.surfaceElevated)
-                                            )
-                                        )
-                                        .border(
-                                            1.dp,
-                                            if (selected) Color.Transparent else colors.borderSubtle,
-                                            RoundedCornerShape(14.dp)
-                                        )
-                                        .clickable { onSetThemeMode(mode) }
-                                        .testTag("theme_${mode.name.lowercase()}"),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = if (selected) Color.White else colors.textSecondary
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-                        HairlineDivider()
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Lock,
+                                    imageVector = Icons.Rounded.Palette,
                                     contentDescription = null,
-                                    tint = colors.accentStart,
+                                    tint = colors.accentEnd,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.setting_app_lock),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = colors.textPrimary
-                                    )
-                                    Text(
-                                        text = if (uiState.settings.appLockEnabled) {
-                                            stringResource(R.string.setting_app_lock_on)
-                                        } else {
-                                            stringResource(R.string.setting_app_lock_off)
-                                        },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.textSecondary
-                                    )
+                                Text(
+                                    text = stringResource(R.string.setting_theme),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = colors.textPrimary
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(
+                                    ThemeMode.DARK to stringResource(R.string.theme_dark),
+                                    ThemeMode.LIGHT to stringResource(R.string.theme_light),
+                                    ThemeMode.SYSTEM to stringResource(R.string.theme_system)
+                                ).forEach { (mode, label) ->
+                                    val selected = uiState.settings.themeMode == mode
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(40.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(
+                                                if (selected) colors.accentGradient else Brush.linearGradient(
+                                                    listOf(colors.surfaceElevated, colors.surfaceElevated)
+                                                )
+                                            )
+                                            .border(
+                                                1.dp,
+                                                if (selected) Color.Transparent else colors.borderSubtle,
+                                                RoundedCornerShape(14.dp)
+                                            )
+                                            .clickable { onSetThemeMode(mode) }
+                                            .testTag("theme_${mode.name.lowercase()}"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            color = if (selected) Color.White else colors.textSecondary
+                                        )
+                                    }
                                 }
                             }
 
-                            Switch(
-                                checked = uiState.settings.appLockEnabled,
-                                onCheckedChange = { enabled ->
-                                    if (enabled) showPinSetupDialog = true else onDisableAppLock()
-                                },
-                                colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color.White,
-                                    checkedTrackColor = colors.accentStart
-                                ),
-                                modifier = Modifier.testTag("switch_app_lock")
+                            Spacer(modifier = Modifier.height(16.dp))
+                            HairlineDivider()
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Lock,
+                                        contentDescription = null,
+                                        tint = colors.accentStart,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.setting_app_lock),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = colors.textPrimary
+                                        )
+                                        Text(
+                                            text = if (uiState.settings.appLockEnabled) {
+                                                stringResource(R.string.setting_app_lock_on)
+                                            } else {
+                                                stringResource(R.string.setting_app_lock_off)
+                                            },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = colors.textSecondary
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Switch(
+                                    checked = uiState.settings.appLockEnabled,
+                                    onCheckedChange = { enabled ->
+                                        if (enabled) showPinSetupDialog = true else onDisableAppLock()
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = Color.White,
+                                        checkedTrackColor = colors.accentStart
+                                    ),
+                                    modifier = Modifier.testTag("switch_app_lock")
+                                )
+                            }
+                        }
+
+                        if (uiState.settings.appLockEnabled) {
+                            HairlineDivider()
+                            SettingsActionRow(
+                                icon = Icons.Rounded.LockReset,
+                                title = stringResource(R.string.setting_change_pin),
+                                subtitle = stringResource(R.string.setting_change_pin_sub),
+                                onClick = { showPinSetupDialog = true },
+                                testTag = "setting_change_pin"
                             )
                         }
-                    }
-
-                    if (uiState.settings.appLockEnabled) {
-                        HairlineDivider()
-                        SettingsActionRow(
-                            icon = Icons.Rounded.LockReset,
-                            title = stringResource(R.string.setting_change_pin),
-                            subtitle = stringResource(R.string.setting_change_pin_sub),
-                            onClick = { showPinSetupDialog = true },
-                            testTag = "setting_change_pin"
-                        )
                     }
                 }
             }
@@ -1546,10 +1554,13 @@ private fun PinSetupDialog(
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
+                .imePadding()
                 .clip(RoundedCornerShape(28.dp))
                 .background(colors.surfaceCard)
                 .border(1.dp, colors.cardBorderBrush, RoundedCornerShape(28.dp))
+                .verticalScroll(rememberScrollState())
                 .padding(22.dp)
         ) {
             Text(
@@ -1611,25 +1622,29 @@ private fun PinSetupDialog(
                                 RoundedCornerShape(12.dp)
                             )
                             .clickable { selectedQuestionIdx = idx }
-                            .padding(vertical = 8.dp),
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = shortLabel,
                             style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             color = if (selected) Color.White else colors.textSecondary
                         )
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             OutlinedTextField(
                 value = recoveryAnswer,
                 onValueChange = { if (it.length <= 40) recoveryAnswer = it },
                 placeholder = {
                     Text(
                         text = stringResource(R.string.lock_recovery_answer_hint),
-                        color = colors.textMuted
+                        color = colors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 singleLine = true,
@@ -1643,7 +1658,11 @@ private fun PinSetupDialog(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(20.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.action_cancel), color = colors.textSecondary)
                 }

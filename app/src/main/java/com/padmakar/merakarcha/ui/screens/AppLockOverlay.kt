@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -430,10 +431,13 @@ private fun ForgotPinOptionsDialog(
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
+                .imePadding()
                 .clip(RoundedCornerShape(28.dp))
                 .background(colors.surfaceCard)
                 .border(1.dp, colors.cardBorderBrush, RoundedCornerShape(28.dp))
+                .verticalScroll(rememberScrollState())
                 .padding(22.dp)
         ) {
             Text(
@@ -556,10 +560,13 @@ private fun SetNewPinDialog(
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
+                .imePadding()
                 .clip(RoundedCornerShape(28.dp))
                 .background(colors.surfaceCard)
                 .border(1.dp, colors.cardBorderBrush, RoundedCornerShape(28.dp))
+                .verticalScroll(rememberScrollState())
                 .padding(22.dp)
         ) {
             Text(
@@ -584,7 +591,11 @@ private fun SetNewPinDialog(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(18.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.action_cancel), color = colors.textSecondary)
                 }
