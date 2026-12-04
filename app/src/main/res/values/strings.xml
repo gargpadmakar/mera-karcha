@@ -1,0 +1,160 @@
+<resources>
+    <string name="app_name">Mera Karcha</string>
+    <string name="tagline">Private offline expense ledger</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_settings">Settings</string>
+    <string name="cd_add_expense">Add expense</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+
+    <!-- Home -->
+    <string name="this_month_spend">This month</string>
+    <string name="today_spend_label">Today</string>
+    <string name="monthly_budget">Monthly budget</string>
+    <string name="budget_not_set">No budget set</string>
+    <string name="budget_remaining">%1$s left</string>
+    <string name="budget_exceeded">Over by %1$s</string>
+    <string name="budget_warning_title">Approaching budget limit</string>
+    <string name="budget_warning_body">%1$d%% of your %2$s budget used — %3$s remaining.</string>
+    <string name="budget_over_title">Monthly budget exceeded</string>
+    <string name="budget_over_body">You have spent %1$s over your %2$s limit.</string>
+    <string name="transactions_header">Activity</string>
+    <string name="empty_month_title">No spends logged yet</string>
+    <string name="empty_month_subtitle">Tap the + button below to record your first expense for this month.</string>
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="expense_deleted">Expense deleted</string>
+    <string name="action_undo">UNDO</string>
+    <string name="cd_delete_expense">Delete expense</string>
+    <string name="pagination_showing">Showing %1$d of %2$d</string>
+    <string name="pagination_load_more">Load more</string>
+    <string name="pagination_all_loaded">All %1$d entries shown</string>
+
+    <!-- Add / Edit Expense -->
+    <string name="add_expense_title">New Expense</string>
+    <string name="edit_expense_title">Edit Expense</string>
+    <string name="label_category">Category</string>
+    <string name="label_payment_mode">Payment mode</string>
+    <string name="label_when">Date &amp; time</string>
+    <string name="label_note">Note</string>
+    <string name="hint_note">What was this for? (e.g., Blue Tokai, Metro)</string>
+    <string name="chip_now">Now</string>
+    <string name="chip_yesterday">Yesterday</string>
+    <string name="chip_pick_date">Pick date &amp; time</string>
+    <string name="btn_save_expense">Save Expense</string>
+    <string name="btn_update_expense">Update Expense</string>
+    <string name="btn_add_custom_category">Custom</string>
+    <string name="saved_confirmation">Saved</string>
+    <string name="error_invalid_amount">Enter an amount greater than ₹0</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_close_sheet">Close</string>
+
+    <!-- Payment Modes -->
+    <string name="mode_upi">UPI</string>
+    <string name="mode_card">Card</string>
+    <string name="mode_cash">Cash</string>
+    <string name="mode_all">All Modes</string>
+
+    <!-- Transaction Detail -->
+    <string name="detail_title">Expense Details</string>
+    <string name="detail_amount">Amount</string>
+    <string name="detail_category">Category</string>
+    <string name="detail_payment_mode">Paid via</string>
+    <string name="detail_date_time">Date &amp; Time</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_no_note">No note added</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_delete">Delete</string>
+    <string name="confirm_delete_title">Delete this expense?</string>
+    <string name="confirm_delete_body">This expense will be removed from your local ledger.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm_delete">Delete</string>
+
+    <!-- Stats -->
+    <string name="stats_title">Analytics</string>
+    <string name="period_weekly">Weekly</string>
+    <string name="period_monthly">Monthly</string>
+    <string name="period_yearly">Yearly</string>
+    <string name="stats_category_split">Category Split</string>
+    <string name="stats_spending_trend">Spending Trend</string>
+    <string name="stats_total_label">Total</string>
+    <string name="stats_daily_avg">Daily avg</string>
+    <string name="stats_empty_title">Nothing to chart yet</string>
+    <string name="stats_empty_subtitle">Add expenses in this period to unlock spending breakdowns and trends.</string>
+
+    <!-- Search & Filter -->
+    <string name="search_title">Search &amp; Filter</string>
+    <string name="search_hint">Search notes, categories, or amounts</string>
+    <string name="filter_categories">Categories</string>
+    <string name="filter_date_range">Date Range</string>
+    <string name="range_all">All Time</string>
+    <string name="range_week">This Week</string>
+    <string name="range_month">This Month</string>
+    <string name="range_30_days">Last 30 Days</string>
+    <string name="range_custom">Custom</string>
+    <string name="filter_clear">Clear filters</string>
+    <string name="search_results_summary">%1$d transactions • %2$s</string>
+    <string name="search_empty_title">No matching expenses</string>
+    <string name="search_empty_subtitle">Try clearing a filter or adjusting your search query.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_budget">Budget &amp; Categories</string>
+    <string name="section_appearance">Appearance &amp; Security</string>
+    <string name="section_backup">Offline Backup &amp; Restore</string>
+    <string name="section_data">Ledger Data</string>
+    <string name="setting_monthly_budget">Monthly Budget</string>
+    <string name="setting_manage_categories">Manage Categories</string>
+    <string name="setting_categories_subtitle">%1$d active categories</string>
+    <string name="setting_theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="setting_app_lock">App Lock (Biometric / PIN)</string>
+    <string name="setting_app_lock_on">Protected on launch</string>
+    <string name="setting_app_lock_off">Disabled</string>
+    <string name="setting_export_json">Export Backup (JSON)</string>
+    <string name="setting_export_json_sub">Full backup with categories &amp; budget</string>
+    <string name="setting_import_json">Restore Backup (JSON)</string>
+    <string name="setting_import_json_sub">Import expenses from a JSON backup</string>
+    <string name="setting_export_csv">Export Spreadsheet (CSV)</string>
+    <string name="setting_export_csv_sub">Compatible with Excel &amp; Google Sheets</string>
+    <string name="setting_import_csv">Import CSV</string>
+    <string name="setting_import_csv_sub">Import rows from a CSV file</string>
+    <string name="setting_load_sample">Load Sample Data</string>
+    <string name="setting_load_sample_sub">Add realistic sample transactions</string>
+    <string name="setting_clear_all">Clear All Expenses</string>
+    <string name="setting_clear_all_sub">Permanently erase all local transactions</string>
+    <string name="dialog_budget_title">Set Monthly Budget</string>
+    <string name="dialog_budget_hint">Amount in INR (0 to disable)</string>
+    <string name="action_save">Save</string>
+    <string name="dialog_clear_title">Clear all expenses?</string>
+    <string name="dialog_clear_body">This permanently removes every transaction from this device. Export a backup first if needed.</string>
+    <string name="action_clear_everything">Clear All</string>
+
+    <!-- Custom Category Dialog -->
+    <string name="dialog_new_category">New Category</string>
+    <string name="hint_category_name">Category name (e.g., Fitness)</string>
+    <string name="label_pick_icon">Choose Icon</string>
+    <string name="label_pick_gradient">Choose Accent</string>
+    <string name="action_create">Create</string>
+
+    <!-- App Lock -->
+    <string name="lock_title">Mera Karcha Locked</string>
+    <string name="lock_subtitle">Enter your 4-digit PIN or verify biometrics</string>
+    <string name="lock_setup_title">Set 4-Digit PIN</string>
+    <string name="lock_setup_subtitle">Used when biometrics are unavailable or bypassed</string>
+    <string name="lock_wrong_pin">Incorrect PIN. Try again.</string>
+    <string name="lock_use_biometric">Use Biometric</string>
+    <string name="biometric_prompt_title">Unlock Mera Karcha</string>
+    <string name="biometric_prompt_subtitle">Verify your identity to access your private ledger</string>
+    <string name="biometric_prompt_negative">Use PIN</string>
+
+    <!-- Offline Privacy Footer -->
+    <string name="offline_badge">100% Offline • Zero Network Access</string>
+</resources>

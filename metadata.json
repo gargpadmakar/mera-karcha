@@ -1,0 +1,6 @@
+{
+  "name": "Mera Karcha",
+  "description": "Offline-first personal expense tracker for India with Room, custom analytics charts, budget ring, SAF JSON/CSV backup, and biometric app lock.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
